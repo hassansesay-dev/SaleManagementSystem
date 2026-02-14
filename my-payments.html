@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Payments</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .payment-container {
+      max-width: 900px;
+      margin: 3rem auto;
+      padding: 2rem;
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .payment-container h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #2e7d32;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.8rem;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f4f4f4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="payment-container">
+    <h2>My Payment History</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Amount ($)</th>
+          <th>Method</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="paymentTableBody">
+        <!-- Payment rows will be inserted here -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const payments = JSON.parse(localStorage.getItem("payments")) || [];
+    const tableBody = document.getElementById("paymentTableBody");
+
+    if (payments.length === 0) {
+      tableBody.innerHTML = "<tr><td colspan='4'>No payments found.</td></tr>";
+    } else {
+      payments.forEach(payment => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${payment.orderId}</td>
+          <td>${payment.amount}</td>
+          <td>${payment.method}</td>
+          <td>${payment.date}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+  </script>
+
+</body>
+</html>

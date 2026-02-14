@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Supplier Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #2e7d32;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    form input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    form button {
+      width: 100%;
+      padding: 10px;
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .product-list {
+      margin-top: 2rem;
+    }
+
+    .product-item {
+      padding: 1rem;
+      background-color: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .logout-btn {
+      float: right;
+      background-color: #c62828;
+      color: white;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: -3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!user || user.role !== "supplier") {
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <div class="container">
+    <button class="logout-btn" onclick="logout()">Logout</button>
+    <h2>Welcome, <span id="supplierName"></span> 👋</h2>
+
+    <form onsubmit="addProduct(event)">
+      <input type="text" id="productName" placeholder="Product Name" required />
+      <input type="number" id="price" placeholder="Price ($)" required />
+      <input type="number" id="stock" placeholder="Stock Quantity" required />
+      <button type="submit">Add Product</button>
+    </form>
+
+    <div class="product-list" id="productList">
+      <!-- Products will show here -->
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("supplierName").innerText = user.username;
+
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+
+    function getProducts() {
+      const all = JSON.parse(localStorage.getItem("supplierProducts")) || [];
+      return all.filter(p => p.supplier === user.username);
+    }
+
+    function saveProducts(products) {
+      const all = JSON.parse(localStorage.getItem("supplierProducts")) || [];
+      const others = all.filter(p => p.supplier !== user.username);
+      localStorage.setItem("supplierProducts", JSON.stringify([...others, ...products]));
+    }
+
+    function addProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById("productName").value.trim();
+      const price = parseFloat(document.getElementById("price").value);
+      const stock = parseInt(document.getElementById("stock").value);
+
+      const newProduct = {
+        name,
+        price,
+        stock,
+        supplier: user.username,
+        addedAt: new Date().toLocaleString()
+      };
+
+      const myProducts = getProducts();
+      myProducts.push(newProduct);
+      saveProducts(myProducts);
+
+      renderProducts();
+      e.target.reset();
+    }
+
+    function renderProducts() {
+      const list = document.getElementById("productList");
+      const products = getProducts();
+
+      if (products.length === 0) {
+        list.innerHTML = "<p>No products added yet.</p>";
+        return;
+      }
+
+      list.innerHTML = products.map(p => `
+        <div class="product-item">
+          <strong>${p.name}</strong><br>
+          Price: $${p.price.toFixed(2)}<br>
+          Stock: ${p.stock}<br>
+          Added: ${p.addedAt}
+        </div>
+      `).join("");
+    }
+
+    renderProducts();
+  </script>
+
+</body>
+</html>

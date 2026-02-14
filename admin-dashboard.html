@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f8f8;
+      padding: 2rem;
+    }
+
+    .dashboard {
+      max-width: 700px;
+      margin: auto;
+      background-color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h2 {
+      color: #2e7d32;
+      margin-bottom: 2rem;
+    }
+
+    .nav-link {
+      display: block;
+      margin: 1rem auto;
+      width: 80%;
+      background-color: #2e7d32;
+      color: white;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .nav-link:hover {
+      background-color: #1b5e20;
+    }
+
+    .logout {
+      background-color: #c62828;
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!user || user.role !== "admin") {
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <div class="dashboard">
+    <h2>Welcome, Admin</h2>
+
+    <a href="admin-reviews.html" class="nav-link">📋 View Customer Reviews</a>
+    <a href="admin-orders.html" class="nav-link">📦 View All Orders</a>
+    <a href="admin-customers.html" class="nav-link">👥 View Customers</a>
+
+    <a href="#" class="nav-link logout" onclick="logout()">🚪 Logout</a>
+  </div>
+
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+  </script>
+
+</body>
+</html>

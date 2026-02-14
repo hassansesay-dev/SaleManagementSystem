@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Registration</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .register-box {
+      background-color: #fff;
+      padding: 2rem;
+      border-radius: 10px;
+      width: 350px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .register-box h2 {
+      text-align: center;
+      color: #2e7d32;
+      margin-bottom: 1.5rem;
+    }
+
+    .register-box input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .register-box button {
+      width: 100%;
+      padding: 10px;
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .error, .success {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .error { color: red; }
+    .success { color: green; }
+  </style>
+</head>
+<body>
+
+  <div class="register-box">
+    <h2>Register</h2>
+    <div id="message"></div>
+
+    <input type="text" id="username" placeholder="Username" />
+    <input type="password" id="password" placeholder="Password" />
+    <input type="password" id="confirmPassword" placeholder="Confirm Password" />
+    <button onclick="register()">Register</button>
+  </div>
+
+  <script>
+    function register() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const confirmPassword = document.getElementById("confirmPassword").value.trim();
+      const message = document.getElementById("message");
+
+      // Basic validation
+      if (!username || !password || !confirmPassword) {
+        message.innerHTML = '<div class="error">All fields are required.</div>';
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        message.innerHTML = '<div class="error">Passwords do not match.</div>';
+        return;
+      }
+
+      // Check if user already exists
+      const users = JSON.parse(localStorage.getItem("users")) || [];
+      const exists = users.find(user => user.username === username);
+
+      if (exists) {
+        message.innerHTML = '<div class="error">Username already taken.</div>';
+        return;
+      }
+
+      // Save new user as customer
+      users.push({ username, password, role: "customer" });
+      localStorage.setItem("users", JSON.stringify(users));
+
+      message.innerHTML = '<div class="success">✅ Registered successfully! Redirecting...</div>';
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 2000);
+    }
+  </script>
+
+</body>
+</html>

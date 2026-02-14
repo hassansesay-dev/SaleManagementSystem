@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customer Reviews</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background-color: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: #2e7d32;
+    }
+
+    .review-card {
+      border-bottom: 1px solid #ccc;
+      padding: 1rem 0;
+    }
+
+    .review-card:last-child {
+      border-bottom: none;
+    }
+
+    .review-card p {
+      margin: 0.4rem 0;
+    }
+
+    .review-card strong {
+      color: #333;
+    }
+
+    .empty {
+      text-align: center;
+      color: #999;
+      margin-top: 2rem;
+    }
+
+    .logout-btn {
+      float: right;
+      margin-top: -2rem;
+      background-color: #c62828;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!user || user.role !== "admin") {
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <div class="container">
+    <button class="logout-btn" onclick="logout()">Logout</button>
+    <h2>Customer Reviews</h2>
+    <div id="reviewList"></div>
+  </div>
+
+  <script>
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+
+    const allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+    const reviewList = document.getElementById("reviewList");
+
+    const reviewedOrders = allOrders.filter(order => order.review);
+
+    if (reviewedOrders.length === 0) {
+      reviewList.innerHTML = "<p class='empty'>No reviews submitted yet.</p>";
+    } else {
+      reviewedOrders.forEach(order => {
+        const div = document.createElement("div");
+        div.className = "review-card";
+        div.innerHTML = `
+          <p><strong>Customer:</strong> ${order.customerName}</p>
+          <p><strong>Item:</strong> ${order.itemName}</p>
+          <p><strong>Review:</strong> ${order.review}</p>
+          <p><strong>Date:</strong> ${order.date}</p>
+        `;
+        reviewList.appendChild(div);
+      });
+    }
+  </script>
+
+</body>
+</html>

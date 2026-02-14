@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Make Payment</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .payment-container {
+      max-width: 500px;
+      margin: 3rem auto;
+      padding: 2rem;
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .payment-container h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #2e7d32;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .btn-pay {
+      width: 100%;
+      padding: 0.8rem;
+      background-color: #388e3c;
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    .btn-pay:hover {
+      background-color: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="payment-container">
+    <h2>Make Payment</h2>
+    <form id="paymentForm">
+      <div class="form-group">
+        <label for="orderId">Order ID</label>
+        <select id="orderId" required>
+          <option value="">Select an order</option>
+          <option value="22001">22001</option>
+          <option value="22002">22002</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="amount">Amount ($)</label>
+        <input type="number" id="amount" required />
+      </div>
+
+      <div class="form-group">
+        <label for="method">Payment Method</label>
+        <select id="method" required>
+          <option value="">Choose method</option>
+          <option value="Credit Card">Credit Card</option>
+          <option value="Cash on Delivery">Cash on Delivery</option>
+          <option value="Mobile Money">Mobile Money</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-pay">Submit Payment</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("paymentForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+  
+      const orderId = document.getElementById("orderId").value;
+      const amount = document.getElementById("amount").value;
+      const method = document.getElementById("method").value;
+  
+      if (!orderId || !amount || !method) {
+        alert("❗ Please fill in all fields.");
+        return;
+      }
+  
+      const paymentData = {
+        orderId,
+        amount,
+        method,
+        date: new Date().toLocaleString()
+      };
+  
+      // Get existing payments from localStorage or create an empty array
+      const existingPayments = JSON.parse(localStorage.getItem("payments")) || [];
+  
+      // Add the new payment to the list
+      existingPayments.push(paymentData);
+  
+      // Save it back to localStorage
+      localStorage.setItem("payments", JSON.stringify(existingPayments));
+  
+      alert(`✅ Payment of $${amount} for Order ${orderId} saved successfully!`);
+      window.location.href = "customer-dashboard.html";
+    });
+  </script>
+  
+
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .profile-box {
+      background-color: #fff;
+      padding: 2rem;
+      border-radius: 10px;
+      width: 350px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .profile-box h2 {
+      text-align: center;
+      color: #2e7d32;
+      margin-bottom: 1.5rem;
+    }
+
+    .profile-box input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .profile-box button {
+      width: 100%;
+      padding: 10px;
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .profile-box .danger {
+      background-color: #c62828;
+      margin-top: 10px;
+    }
+
+    .message {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .success { color: green; }
+    .error { color: red; }
+  </style>
+</head>
+<body>
+
+  <div class="profile-box">
+    <h2>Edit Profile</h2>
+    <div id="message" class="message"></div>
+
+    <input type="text" id="username" disabled />
+    <input type="password" id="newPassword" placeholder="New Password" />
+    <input type="password" id="confirmPassword" placeholder="Confirm Password" />
+    
+    <button onclick="updateProfile()">Update</button>
+
+    <button class="danger" onclick="deleteAccount()">Delete My Account</button>
+  </div>
+
+  <script>
+    // ✅ Protect the page for customers only
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!user || user.role !== "customer") {
+      window.location.href = "login.html";
+    }
+
+    // Show current username
+    document.getElementById("username").value = user.username;
+
+    function updateProfile() {
+      const newPassword = document.getElementById("newPassword").value.trim();
+      const confirmPassword = document.getElementById("confirmPassword").value.trim();
+      const message = document.getElementById("message");
+
+      if (!newPassword || !confirmPassword) {
+        message.innerHTML = '<div class="error">Please fill out both password fields.</div>';
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        message.innerHTML = '<div class="error">Passwords do not match.</div>';
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem("users")) || [];
+
+      const updatedUsers = users.map(u => {
+        if (u.username === user.username) {
+          u.password = newPassword;
+          localStorage.setItem("loggedInUser", JSON.stringify(u));
+        }
+        return u;
+      });
+
+      localStorage.setItem("users", JSON.stringify(updatedUsers));
+      message.innerHTML = '<div class="success">✅ Password updated successfully!</div>';
+    }
+
+    function deleteAccount() {
+      const confirmDelete = confirm("Are you sure you want to delete your account? This cannot be undone.");
+      if (!confirmDelete) return;
+
+      const users = JSON.parse(localStorage.getItem("users")) || [];
+      const updatedUsers = users.filter(u => u.username !== user.username);
+
+      localStorage.setItem("users", JSON.stringify(updatedUsers));
+      localStorage.removeItem("loggedInUser");
+
+      alert("✅ Account deleted successfully.");
+      window.location.href = "register.html";
+    }
+  </script>
+
+</body>
+</html>

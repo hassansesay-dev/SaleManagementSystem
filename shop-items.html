@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shop Items</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #2e7d32;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .buttons a {
+      background-color: #388e3c;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      margin-left: 0.8rem;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+    }
+
+    h2 {
+      color: #2e7d32;
+      margin-bottom: 1.5rem;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .product-card {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    .product-card h4 {
+      margin: 0.5rem 0;
+      color: #333;
+    }
+
+    .product-card p {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .price {
+      color: #2e7d32;
+      font-weight: bold;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div><strong>Welcome, <span style="color:#ffc107;">Amara Sesay</span></strong></div>
+    <div class="buttons">
+      <a href="my-orders.html">🛒 My Orders</a>
+      <a href="edit-profile.html">✏️ Edit Profile</a>
+      <a href="#" onclick="logout()">🔒 Logout</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <h2>📦 Shop Items Page</h2>
+    <p>Browse from our wide selection of products:</p>
+
+    <div class="product-grid">
+      <div class="product-card">
+        <h4>LED Television 42"</h4>
+        <p>Smart HD TV with HDMI & USB ports</p>
+        <img src="image\image sale m.jpeg" alt="" width="180" height="180">
+
+        <div class="price">$300</div>
+      </div>
+      <div class="product-card">
+        <h4>Microwave Oven</h4>
+        <p>900W with grill and auto defrost</p>
+        <img src="image\download.jpeg" alt="" width = "180" height = "180">
+        <div class="price">$120</div>
+      </div>
+      <div class="product-card">
+        <h4>Refrigerator 260L</h4>
+        <p>Double door with freezer compartment</p>
+        <img src="image\fridge.jpeg" alt="" width="180" height="180">
+        <div class="price">$450</div>
+      </div>
+      <div class="product-card">
+        <h4>Electric Kettle</h4>
+        <p>1.7L capacity with auto shut-off</p>
+        <img src="image\download (2).jpeg" alt="" width="180" height="180">
+        <div class="price">$25</div>
+      </div>
+      <div class="product-card">
+        <h4>Ceiling Fan</h4>
+        <p>3-speed motor, 56-inch blades</p>
+        <img src="image\download (3).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$60</div>
+      </div>
+      <div class="product-card">
+        <h4>Standing Fan</h4>
+        <p>Adjustable height, 3 blades</p>
+        <img src="image\download (4).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$45</div>
+      </div>
+      <div class="product-card">
+        <h4>Gas Cooker 3 Burner</h4>
+        <p>Includes oven and grill</p>
+        <img src="image\download (5).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$180</div>
+      </div>
+      <div class="product-card">
+        <h4>Extension Cord 4-Way</h4>
+        <p>Heavy-duty 3 meters long</p>
+        <img src="image\download (6).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$12</div>
+      </div>
+      <div class="product-card">
+        <h4>Rice 25kg Bag</h4>
+        <p>Parboiled long grain</p>
+        <img src="image\images.jpeg" alt="" width = "180" height = "180">
+        <div class="price">$35</div>
+      </div>
+      <div class="product-card">
+        <h4>Cooking Oil 5L</h4>
+        <p>Pure vegetable oil</p>
+        <img src="image\download (7).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$20</div>
+      </div>
+      <div class="product-card">
+        <h4>Flour 10kg Bag</h4>
+        <p>Wheat flour for baking</p>
+        <img src="image\download (8).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$18</div>
+      </div>
+      <div class="product-card">
+        <h4>Sugar 10kg Bag</h4>
+        <p>Refined white sugar</p>
+        <img src="image\download (9).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$17</div>
+      </div>
+      <div class="product-card">
+        <h4>Toilet Tissue 12 Rolls</h4>
+        <p>Soft and durable</p>
+        <img src="image\download (10).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$6</div>
+      </div>
+      <div class="product-card">
+        <h4>Laundry Detergent 5kg</h4>
+        <p>Powerful stain remover</p>
+        <img src="image\download (11).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$14</div>
+      </div>
+      <div class="product-card">
+        <h4>Iron (Electric)</h4>
+        <p>Non-stick plate with steam function</p>
+        <img src="image\download (13).jpeg" alt="" width = "180" height = "180">
+        <div class="price">$28</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function logout() {
+      alert("Logging out...");
+      window.location.href = "index.html";
+    }
+  </script>
+
+</body>
+</html>

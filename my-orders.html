@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Orders</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .orders-container {
+      max-width: 900px;
+      margin: 3rem auto;
+      padding: 2rem;
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .orders-container h2 {
+      text-align: center;
+      margin-bottom: 1rem;
+      color: #2e7d32;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .header-bar .left {
+      font-size: 1rem;
+      color: #2e7d32;
+    }
+
+    .header-bar .right {
+      display: flex;
+      gap: 10px;
+    }
+
+    .header-bar a,
+    .header-bar button {
+      background-color: #2e7d32;
+      color: white;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .header-bar button {
+      background-color: #c62828;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.8rem;
+      border: 1px solid #ccc;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f4f4f4;
+    }
+
+    .action-btn {
+      margin-top: 5px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cancel-btn {
+      background-color: #c62828;
+      color: white;
+    }
+
+    .received-btn {
+      background-color: #2e7d32;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ✅ Protect customer access -->
+  <script>
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!user || user.role !== "customer") {
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <div class="orders-container">
+    <div class="header-bar">
+      <div class="left">Welcome, <span id="welcomeName"></span></div>
+      <div class="right">
+        <a href="edit-profile.html">Edit Profile</a>
+        <button onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <h2>My Orders</h2>
+
+    <div id="undoMessage" style="text-align:center; margin-bottom: 1rem; color: #c62828;"></div>
+
+    <input type="text" id="searchInput" placeholder="Search orders..." style="width:100%;padding:10px;margin-bottom:20px;border-radius:8px;border:1px solid #ccc;" oninput="filterOrders()" />
+
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Quantity</th>
+          <th>Total ($)</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="ordersTableBody">
+        <!-- Orders go here -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    document.getElementById("welcomeName").innerText = user.username;
+
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    }
+
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    const tableBody = document.getElementById("ordersTableBody");
+    const undoMessage = document.getElementById("undoMessage");
+
+    let lastDeletedOrder = JSON.parse(localStorage.getItem("lastDeletedOrder")) || null;
+    let lastDeletedIndex = JSON.parse(localStorage.getItem("lastDeletedIndex")) || null;
+
+    function renderOrders() {
+      const customerOrders = orders.filter(order => order.customerName === user.username);
+      tableBody.innerHTML = "";
+
+      if (customerOrders.length === 0) {
+        tableBody.innerHTML = "<tr><td colspan='6'>No orders found.</td></tr>";
+        return;
+      }
+
+      customerOrders.forEach((order, index) => {
+        const row = document.createElement("tr");
+
+        const globalIndex = orders.findIndex(o =>
+          o.itemName === order.itemName &&
+          o.date === order.date &&
+          o.customerName === order.customerName
+        );
+
+        row.innerHTML = `
+          <td>${order.itemName}</td>
+          <td>${order.quantity}</td>
+          <td>${order.total}</td>
+          <td>${order.date}</td>
+          <td>${order.status}</td>
+          <td>
+            ${order.status === "Pending" ? `
+              <button class="action-btn cancel-btn" onclick="cancelOrder(${globalIndex})">Cancel</button>
+              <button class="action-btn received-btn" onclick="markAsReceived(${globalIndex})">Received</button>
+            ` : `
+              ✔️ Completed
+              ${!order.review ? `
+                <br/><button class="action-btn received-btn" onclick="showReviewForm(${globalIndex})">Leave Review</button>
+              ` : `
+                <br/><small>✅ Review: ${order.review}</small>
+                <br/><button class="action-btn received-btn" onclick="editReview(${globalIndex})">Edit Review</button>
+              `}
+            `}
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    function cancelOrder(index) {
+      const confirmCancel = confirm("Are you sure you want to cancel this order?");
+      if (!confirmCancel) return;
+
+      const deleted = orders[index];
+      localStorage.setItem("lastDeletedOrder", JSON.stringify(deleted));
+      localStorage.setItem("lastDeletedIndex", JSON.stringify(index));
+
+      const canceled = JSON.parse(localStorage.getItem("canceledOrders")) || [];
+      canceled.push(deleted);
+      localStorage.setItem("canceledOrders", JSON.stringify(canceled));
+
+      orders.splice(index, 1);
+      localStorage.setItem("orders", JSON.stringify(orders));
+
+      lastDeletedOrder = deleted;
+      lastDeletedIndex = index;
+
+      renderOrders();
+      showUndoMessage();
+    }
+
+    function markAsReceived(index) {
+      orders[index].status = "Completed";
+      localStorage.setItem("orders", JSON.stringify(orders));
+      renderOrders();
+    }
+
+    function showReviewForm(index) {
+      const review = prompt("Write your review for this item:");
+      if (!review) return;
+
+      orders[index].review = review;
+      localStorage.setItem("orders", JSON.stringify(orders));
+      renderOrders();
+    }
+
+    function editReview(index) {
+      const current = orders[index].review || "";
+      const updated = prompt("Edit your review:", current);
+      if (updated === null) return;
+
+      orders[index].review = updated.trim();
+      localStorage.setItem("orders", JSON.stringify(orders));
+      renderOrders();
+    }
+
+    function showUndoMessage() {
+      undoMessage.innerHTML = `
+        Order cancelled. <button onclick="undoCancel()" style="background:#2e7d32;color:white;padding:3px 10px;border:none;border-radius:4px;">Undo</button>
+      `;
+    }
+
+    function undoCancel() {
+      if (lastDeletedOrder !== null && lastDeletedIndex !== null) {
+        orders.splice(lastDeletedIndex, 0, lastDeletedOrder);
+        localStorage.setItem("orders", JSON.stringify(orders));
+        localStorage.removeItem("lastDeletedOrder");
+        localStorage.removeItem("lastDeletedIndex");
+
+        renderOrders();
+        undoMessage.innerHTML = "✅ Order restored!";
+        setTimeout(() => (undoMessage.innerHTML = ""), 3000);
+
+        lastDeletedOrder = null;
+        lastDeletedIndex = null;
+      }
+    }
+
+    function filterOrders() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const rows = tableBody.querySelectorAll("tr");
+      rows.forEach(row => {
+        const rowText = row.innerText.toLowerCase();
+        row.style.display = rowText.includes(query) ? "" : "none";
+      });
+    }
+
+    if (lastDeletedOrder && lastDeletedIndex !== null) {
+      showUndoMessage();
+    }
+
+    renderOrders();
+  </script>
+
+</body>
+</html>
